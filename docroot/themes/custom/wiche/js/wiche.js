@@ -309,22 +309,28 @@
         const next = button('next', Drupal.t('Scroll table right'), '›');
         const hint = document.createElement('p');
         hint.className = 'table-scroll__hint';
-        hint.textContent = Drupal.t('Scroll or swipe sideways to see more columns.');
+        hint.textContent = Drupal.t('Scroll in the chart, or use the arrow buttons, to see more columns and rows.');
         hint.hidden = true;
 
+        const frame = document.createElement('div');
+        frame.className = 'table-scroll__frame';
         table.parentNode.insertBefore(wrap, table);
         viewport.appendChild(table);
-        wrap.append(viewport, prev, next, hint);
+        frame.append(viewport, prev, next);
+        wrap.append(hint, frame);
 
         const update = () => {
           const max = viewport.scrollWidth - viewport.clientWidth;
           const overflowing = max > 2;
           const first = table.querySelector('tr > :first-child');
           if (first) wrap.style.setProperty('--first-col-w', `${first.offsetWidth}px`);
+          // Height of the header row, so a filter row can pin just beneath it.
+          const headRow = table.querySelector('thead > tr');
+          if (headRow) wrap.style.setProperty('--head-row-h', `${headRow.offsetHeight}px`);
           wrap.classList.toggle('is-scrolled', viewport.scrollLeft > 2);
           prev.hidden = !overflowing || viewport.scrollLeft <= 2;
           next.hidden = !overflowing || viewport.scrollLeft >= max - 2;
-          hint.hidden = !overflowing;
+          hint.hidden = !overflowing && viewport.scrollHeight - viewport.clientHeight <= 2;
         };
         const step = (dir) => viewport.scrollBy({ left: dir * Math.max(viewport.clientWidth * 0.8, 200) });
         prev.addEventListener('click', () => step(-1));

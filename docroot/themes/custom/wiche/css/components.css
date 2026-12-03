@@ -1180,13 +1180,27 @@ figcaption { font-size: var(--fs-sm); color: var(--c-muted); margin-top: var(--s
    The first column stays pinned (sticky) so the state / row name is always in
    view while scrolling across. Columns never shrink below a readable width. */
 .table-scroll { position: relative; margin-block: var(--sp-5); }
-.table-scroll__viewport { overflow-x: auto; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; }
+/* The chart is its own scroll box: capped in height so its horizontal scrollbar
+   and the arrows are always on screen (not at the bottom of a long page), and
+   it scrolls up/down inside as well — the header row and first column stay pinned. */
+.table-scroll__frame { position: relative; }
+.table-scroll__viewport { overflow: auto; max-height: min(78vh, 52rem); -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain; border: 1px solid var(--border); border-radius: var(--radius-sm); background: #fff; }
+/* scrollbars you can actually see and grab (macOS hides the default ones) */
+.table-scroll__viewport::-webkit-scrollbar { width: 14px; height: 14px; }
+.table-scroll__viewport::-webkit-scrollbar-track { background: #e6eef3; }
+.table-scroll__viewport::-webkit-scrollbar-thumb { background: var(--c-blue); border-radius: 7px; border: 3px solid #e6eef3; }
+.table-scroll__viewport::-webkit-scrollbar-thumb:hover { background: var(--c-heading); }
+@supports not selector(::-webkit-scrollbar) { .table-scroll__viewport { scrollbar-color: var(--c-blue) #e6eef3; scrollbar-width: auto; } }
 .table-scroll__viewport:focus-visible { outline: 2px solid var(--c-blue); outline-offset: 2px; }
 .table-scroll table { margin: 0; }
 /* (outer table only — tables nested inside cells are left alone) */
 .table-scroll__viewport > table > :is(thead, tbody, tfoot) > tr > :is(th, td) { min-width: 8rem; vertical-align: top; }
 .table-scroll__viewport > table > :is(thead, tbody, tfoot) > tr > :first-child { position: sticky; left: 0; z-index: 1; min-width: 7rem; }
-.table-scroll__viewport > table > thead > tr > :first-child { z-index: 2; }
+/* pinned header: column titles (and the filter row beneath them, if any) stay visible while scrolling down */
+.table-scroll__viewport > table > thead > tr > th { position: sticky; top: 0; z-index: 2; background: var(--c-blue-tint); }
+.table-scroll__viewport > table > thead > tr.table-filters > th { top: var(--head-row-h, 3rem); background: #fff; }
+.table-scroll__viewport > table > thead > tr > :first-child { z-index: 4; }
 /* sticky cells must be opaque, or scrolled content shows through them */
 .table-scroll__viewport > table > tbody > tr > td:first-child { background: #fff; }
 .table-scroll:not(.table-scroll--filtered) .table-scroll__viewport > table > tbody > tr:nth-child(even) > td:first-child { background: #f1f6f9; }
@@ -1194,17 +1208,16 @@ figcaption { font-size: var(--fs-sm); color: var(--c-muted); margin-top: var(--s
 .table-scroll__viewport > table > thead > tr > th:first-child { background: var(--bg-tint); }
 .table-scroll__viewport > table > thead > tr.table-filters > th:first-child { background: #fff; }
 .table-scroll.is-scrolled .table-scroll__viewport > table > :is(thead, tbody, tfoot) > tr > :first-child { box-shadow: 4px 0 6px -4px rgba(0, 0, 0, 0.35); }
-/* scroll buttons — only while there is more to see in that direction */
-.table-scroll__btn { position: absolute; top: 50%; z-index: 3; width: 2.5rem; height: 2.5rem; padding: 0;
-  display: inline-flex; align-items: center; justify-content: center; margin-top: -1.25rem;
-  border: 2px solid var(--c-blue); border-radius: 50%; background: #fff; color: var(--c-blue);
-  font-size: 1.25rem; line-height: 1; cursor: pointer; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2); }
-.table-scroll__btn:hover, .table-scroll__btn:focus-visible { background: var(--c-blue); color: #fff; }
-.table-scroll__btn--prev { left: 0.5rem; }
-.table-scroll__btn--next { right: 0.5rem; }
+/* scroll buttons — solid blue, large, vertically centred in the visible box; only while there is more to see that way */
+.table-scroll__btn { position: absolute; top: 50%; z-index: 6; width: 3rem; height: 3rem; padding: 0;
+  display: inline-flex; align-items: center; justify-content: center; margin-top: -1.5rem;
+  border: 3px solid #fff; border-radius: 50%; background: var(--c-blue); color: #fff;
+  font-size: 1.75rem; line-height: 1; cursor: pointer; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.4); }
+.table-scroll__btn:hover, .table-scroll__btn:focus-visible { background: var(--c-heading); outline: 2px solid var(--c-blue); outline-offset: 2px; }
+.table-scroll__btn--prev { left: calc(var(--first-col-w, 7rem) + 0.75rem); }
+.table-scroll__btn--next { right: 1.5rem; }
 .table-scroll__btn[hidden] { display: none; }
-.table-scroll__btn--prev { left: calc(var(--first-col-w, 7rem) + 0.5rem); }
-.table-scroll__hint { margin: var(--sp-2) 0 0; font-size: var(--fs-sm); color: var(--c-muted); }
+.table-scroll__hint { margin: 0 0 var(--sp-2); font-size: var(--fs-sm); color: var(--c-muted); }
 .table-scroll__hint[hidden] { display: none; }
 @media (prefers-reduced-motion: no-preference) { .table-scroll__viewport { scroll-behavior: smooth; } }
 

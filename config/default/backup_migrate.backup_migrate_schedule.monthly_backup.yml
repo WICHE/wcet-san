@@ -6,8 +6,8 @@ id: monthly_backup
 label: 'Monthly backup'
 enabled: true
 keep: 12
-encrypt: null
-encrypt_password: null
+encrypt: false
+encrypt_password: ''
 period: 2419200
 cron: null
 source_id: default_db

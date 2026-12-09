@@ -6,8 +6,8 @@ id: yearly_backup
 label: 'Yearly backup'
 enabled: true
 keep: null
-encrypt: null
-encrypt_password: null
+encrypt: false
+encrypt_password: ''
 period: 31449600
 cron: null
 source_id: entire_site

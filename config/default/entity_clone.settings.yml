@@ -47,3 +47,4 @@ form_settings:
     default_value: false
     disable: false
     hidden: false
+handle_bundles: false
